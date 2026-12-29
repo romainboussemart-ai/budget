@@ -30,6 +30,7 @@ Dépose les nouveaux fichiers par-dessus les anciens. L'appli propose de se rech
 ## Feuille de route
 
 - [x] 1.0 : point de la semaine, contrôle du solde, récurrentes, bilan, sauvegarde et fusion iPhone / iPad, import CSV, export Excel, hors ligne
+- [x] 1.0.1 : rappel de sauvegarde visible sur l'accueil dès la première modification, réglages compris
 - [ ] Bilan pensé pour l'iPad, avec l'évolution sur six mois (à maquetter)
 - [ ] Projection de fin de mois
 - [ ] Budgets annuels lissés (assurances, impôts, vacances)

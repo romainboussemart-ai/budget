@@ -1,6 +1,6 @@
 /* Mon budget : garde l'appli sur l'appareil pour qu'elle s'ouvre sans réseau.
    Changer VERSION à chaque mise à jour. Les données ne passent jamais par ici. */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const CACHE = 'mon-budget-' + VERSION;
 const FILES = ['./', 'index.html', 'style.css', 'core.js', 'app.js', 'manifest.webmanifest', 'inter.woff2', 'grotesk.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 

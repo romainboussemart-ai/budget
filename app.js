@@ -119,10 +119,10 @@
     return `<section class="card pad"><div class="h2"><h2>Pour démarrer</h2><button type="button" class="link" data-a="start-off">Masquer</button></div><div class="steps">${s.map(([ok, to, t, d], i) => `<a href="#${to}" class="${ok ? 'ok' : ''}"><span class="dot">${ok ? ui('check', 14, 3) : i + 1}</span><span class="grow"><span class="t">${t}</span>${d && !ok ? `<br><span class="small mute">${d}</span>` : ''}</span></a>`).join('')}</div>${C.live(D).length ? '' : `<p class="small mute">Déjà commencé sur ${other} ? <a href="#donnees" class="green"><b>Ouvre ton fichier</b></a></p>`}</section>`;
   };
   const saveLine = () => {
-    if (!C.live(D).length) return '';
+    if (!L.changed && !L.saved) return '';
     const old = unsaved() && (!L.saved || Date.now() - L.saved > 7 * 864e5);
-    const txt = L.saved ? 'Dernière sauvegarde : ' + when(L.saved) : 'Pas encore de sauvegarde';
-    return `<div class="info ${old ? 'warn' : 'plain'}"><span class="grow">${txt}${unsaved() && L.saved ? '. Des saisies plus récentes ne sont pas dans le fichier.' : ''}</span>${unsaved() ? '<button type="button" data-a="backup">Sauvegarder</button>' : ''}</div>`;
+    const txt = L.saved ? 'Dernière sauvegarde : ' + when(L.saved) : 'Pas encore de fichier de sauvegarde';
+    return `<div class="info ${old ? 'warn' : 'plain'}"><span class="grow">${txt}${unsaved() && L.saved ? '. Des modifications plus récentes ne sont pas dans le fichier.' : ''}</span>${unsaved() ? '<button type="button" data-a="backup">Sauvegarder</button>' : ''}</div>`;
   };
   const pageAccueil = () => {
     const m = C.month(D, V.ym), cur = V.ym === thisMonth(), left = C.daysLeft(V.ym, today());
@@ -134,9 +134,9 @@
       <section class="hero"><div><div class="lab">${m.rest < 0 ? 'Budget dépassé' : 'Reste à dépenser'}</div><div class="val${m.rest < 0 ? ' neg' : ''}${val.length > 6 ? ' long' : ''}">${val}</div><div class="lab">${info}</div></div>
       <div class="ring"><svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="${pct} % du budget utilisé"><circle cx="48" cy="48" r="40" stroke="#3C5B67" stroke-width="10"></circle><circle cx="48" cy="48" r="40" stroke="#F4A28C" stroke-width="10" stroke-dasharray="${arc.toFixed(1)} ${RING.toFixed(1)}" transform="rotate(-90 48 48)"${arc ? '' : ' visibility="hidden"'}></circle></svg><div aria-hidden="true"><b>${pct}${NB}%</b><small>utilisé</small></div></div></section>
       <div class="three"><div><small>Recettes</small><b class="green">${C.eur0(m.sum.rec)}</b></div><div><small>Dépenses</small><b class="red">${C.eur0(m.sum.dep)}</b></div><div><small>Épargne</small><b class="blue">${C.eur0(m.sum.epa)}</b></div></div>
-      ${startCard()}</div><div class="col">
+      ${unsaved() ? saveLine() : ''}${startCard()}</div><div class="col">
       <div class="h2"><h2>À surveiller</h2>${rows.length > 6 && !wide() ? `<button type="button" class="link" data-a="all-cats" aria-expanded="${V.allCats}">${V.allCats ? 'Réduire' : `Tout voir (${rows.length})`}</button>` : ''}</div>
-      <div class="card list watch">${shown.map((r) => watchRow(r, V.ym)).join('') || '<p class="empty">Aucun budget réglé pour ce mois.</p>'}</div>${saveLine()}</div></div></div>`;
+      <div class="card list watch">${shown.map((r) => watchRow(r, V.ym)).join('') || '<p class="empty">Aucun budget réglé pour ce mois.</p>'}</div>${unsaved() ? '' : saveLine()}</div></div></div>`;
   };
 
   // ---------- Point de la semaine ----------
@@ -340,7 +340,7 @@
       <div class="card list">${(V.allBudgets || wide() ? deps : deps.slice(0, 4)).map((c) => planRow(c, ym)).join('')}<div class="total"><span>Budget total du mois</span><b>${C.eur0(planSum('dep', ym))}</b></div></div>
       <button type="button" class="btn dash" data-a="cat-new" data-t="dep">${ui('plus', 20)}Ajouter une catégorie</button>
       ${L.budgets ? '' : '<div class="info warn"><span class="grow">Ces montants sont des exemples. Appuie sur un montant pour le changer.</span><button type="button" data-a="budgets-ok">C\'est bon</button></div>'}</div><div class="col">
-      <h2 class="solo">Autres réglages</h2><div class="card list">${line('recettes', 'Recettes prévues', C.eur0(planSum('rec', ym)))}${line('paie', 'Paie de fin de mois', D.paie.on ? 'mois suivant' : 'même mois')}${line('epargne', "Objectifs d'épargne", C.eur0(planSum('epa', ym)) + ' par mois')}${line('recurrentes', 'Opérations récurrentes', n || 'aucune')}${line('solde', 'Solde du compte', bal === null ? 'à indiquer' : C.eur2(bal))}${line('donnees', 'Données et sauvegarde', L.saved ? when(L.saved).replace(/ à .*/, '') : 'jamais')}</div></div></div></div>`;
+      <h2 class="solo">Autres réglages</h2><div class="card list">${line('recettes', 'Recettes prévues', C.eur0(planSum('rec', ym)))}${line('paie', 'Paie de fin de mois', D.paie.on ? 'mois suivant' : 'même mois')}${line('epargne', "Objectifs d'épargne", C.eur0(planSum('epa', ym)) + ' par mois')}${line('recurrentes', 'Opérations récurrentes', n || 'aucune')}${line('solde', 'Solde du compte', bal === null ? 'à indiquer' : C.eur2(bal))}${line('donnees', 'Données et sauvegarde', unsaved() ? (L.saved ? 'à mettre à jour' : 'à faire') : L.saved ? when(L.saved).replace(/ à .*/, '') : 'jamais')}</div></div></div></div>`;
   };
   const pageRecettes = () => `<div class="page">${sub('Recettes prévues')}<div class="card list">${C.catsOf(D, 'rec').map((c) => planRow(c, thisMonth())).join('')}<div class="total"><span>Total prévu par mois</span><b>${C.eur0(planSum('rec', thisMonth()))}</b></div></div><button type="button" class="btn dash" data-a="cat-new" data-t="rec">${ui('plus', 20)}Ajouter une recette</button></div>`;
   const pagePaie = () => `<div class="page">${sub('Paie de fin de mois')}<section class="card pad stack"><div class="pair" style="align-items:center"><span id="paie-l" style="font-size:15px;font-weight:600">Compter les recettes de fin de mois pour le mois suivant</span><button type="button" class="switch" role="switch" aria-checked="${D.paie.on}" aria-labelledby="paie-l" data-a="paie"></button></div>
